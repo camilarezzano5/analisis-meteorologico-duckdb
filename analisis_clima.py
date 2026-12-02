@@ -16,8 +16,6 @@ if not Path(ARCHIVO).exists():
 conexion = duckdb.connect(database=":memory:")
 
 # Lectura directa del CSV
-inicio = time.perf_counter()
-
 conexion.execute("""
     CREATE VIEW clima AS
     SELECT
@@ -29,6 +27,13 @@ conexion.execute("""
         ciudad
     FROM read_csv_auto('datos_climaticos.csv')
 """)
+
+# Medición del tiempo de lectura real
+inicio = time.perf_counter()
+
+conexion.execute("""
+    SELECT COUNT(*) FROM clima
+""").fetchone()
 
 tiempo_carga = time.perf_counter() - inicio
 
@@ -51,7 +56,8 @@ control = conexion.execute("""
         COUNT(*) AS total_registros,
         COUNT(*) FILTER (WHERE temperatura_max IS NULL) AS nulos_maxima,
         COUNT(*) FILTER (WHERE temperatura_min IS NULL) AS nulos_minima,
-        COUNT(*) FILTER (WHERE temperatura_media IS NULL) AS nulos_media
+        COUNT(*) FILTER (WHERE temperatura_media IS NULL) AS nulos_media,
+        COUNT(*) FILTER (WHERE precipitacion IS NULL) AS nulos_precipitacion
     FROM clima
 """).df()
 
